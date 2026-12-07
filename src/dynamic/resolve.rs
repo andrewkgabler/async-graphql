@@ -422,12 +422,6 @@ pub(crate) fn resolve<'a>(
             }
             (TypeRef::Named(_), None) => Ok(None),
 
-            (TypeRef::NonNull(_), Some(FieldValue(FieldValueInner::Value(Value::Null)))) => {
-                Err(ctx.set_error_path(
-                    Error::new("internal: non-null types require a return value")
-                        .into_server_error(ctx.item.pos),
-                ))
-            }
             (TypeRef::NonNull(type_ref), Some(value)) => {
                 resolve(schema, ctx, type_ref, Some(value)).await
             }
