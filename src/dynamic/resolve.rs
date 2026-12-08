@@ -506,6 +506,12 @@ async fn resolve_value(
         (Type::Scalar(scalar), FieldValueInner::Value(value)) if scalar.validate(value) => {
             Ok(Some(value.clone()))
         }
+        // A null arriving at a nullable SCALAR position is a value, not an
+        // absence to be walked: it renders as the JSON null (the ruled page
+        // shape — null-rendered items beside present ones, cascade_law
+        // page_hasMore). Without this arm the null below fails scalar.validate
+        // and lands on the invalid-value error arm.
+        (Type::Scalar(_), FieldValueInner::Value(Value::Null)) => Ok(Some(Value::Null)),
         (Type::Scalar(scalar), _) => Err(ctx.set_error_path(
             Error::new(format!(
                 "internal: invalid value for scalar \"{}\", expected \"FieldValue::Value\"",
